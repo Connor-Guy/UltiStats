@@ -1,7 +1,61 @@
 @import 'tailwindcss';
 
-/* Custom colors. Each "--color-NAME" becomes usable as text-NAME, bg-NAME, border-NAME, etc. */
+/*
+  Theme: the app's colors and font, all in one place.
+  Each "--color-NAME" can be used as bg-NAME, text-NAME, border-NAME, etc.
+  To re-color the whole app, just change the values here.
+*/
 @theme {
-  --color-beige: #f5f5dc;
-  --color-brown: #6b4423;
+  --font-sans: 'Roboto', ui-sans-serif, system-ui, sans-serif;
+
+  --color-brand: #800020; /* burgundy: buttons, header, highlights */
+  --color-brand-dark: #5c0017; /* darker burgundy for hover */
+
+  --color-cream: #faf5ea; /* page background */
+  --color-cream-light: #fffdf7; /* cards and inputs */
+  --color-cream-dark: #ebe1cd; /* borders and hover */
+
+  --color-ink: #2b211c; /* main text */
+  --color-muted: #85776b; /* secondary text */
+}
+
+/*
+  Reusable styles. Instead of repeating a long list of classes on every
+  button, pages can just write className="btn-primary".
+*/
+@layer components {
+  .card {
+    @apply rounded-xl border border-cream-dark bg-cream-light shadow-sm;
+  }
+
+  .input {
+    @apply rounded-lg border border-cream-dark bg-cream-light px-3 py-2 outline-none
+      placeholder:text-muted focus:border-brand focus:ring-2 focus:ring-brand/20;
+  }
+
+  /* Solid red button: the main action on a screen */
+  .btn-primary {
+    @apply rounded-lg bg-brand px-4 py-2 font-semibold text-cream-light transition-colors
+      hover:bg-brand-dark disabled:cursor-not-allowed disabled:opacity-40;
+  }
+
+  /* Red outline button: other actions */
+  .btn-outline {
+    @apply rounded-lg border-2 border-brand px-4 py-2 font-semibold text-brand transition-colors
+      hover:bg-brand hover:text-cream-light disabled:cursor-not-allowed disabled:opacity-40;
+  }
+
+  /* Quiet button: cancel, undo, etc. */
+  .btn-quiet {
+    @apply rounded-lg border border-cream-dark px-4 py-2 font-semibold text-ink transition-colors
+      hover:bg-cream-dark disabled:cursor-not-allowed disabled:opacity-40;
+  }
+
+  .link {
+    @apply font-semibold text-brand hover:underline;
+  }
+
+  .section-title {
+    @apply mb-3 text-sm font-bold tracking-widest text-muted uppercase;
+  }
 }

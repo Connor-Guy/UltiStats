@@ -8,6 +8,7 @@ export type GameEventType = 'pass' | 'goal' | 'turnover' | 'block' | 'opponent_g
 
 export interface Team {
   id: string;
+  ownerId: string; // the user who created the team (only they can edit it)
   name: string;
   createdAt: string; // ISO format
 }

@@ -1,0 +1,8 @@
+// Turns any thrown error into a message we can show on screen.
+export function getErrorMessage(error: unknown): string {
+  if (error instanceof Error) return error.message;
+  if (typeof error === 'object' && error !== null && 'message' in error) {
+    return String(error.message);
+  }
+  return 'Something went wrong. Please try again.';
+}

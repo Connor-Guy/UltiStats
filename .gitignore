@@ -4,8 +4,10 @@ node_modules/
 # build output
 dist/
 
-# local env files
-.env*.local
+# env files hold keys: never commit them (only the example template)
+.env
+.env.*
+!.env.example
 
 # logs
 npm-debug.log*

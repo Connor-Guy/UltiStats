@@ -1,18 +1,28 @@
 import { useState, type FormEvent } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import type { Player } from '../types';
 import { updatePlayer } from '../db/db';
+import { getErrorMessage } from '../helpers/errors';
+
+interface PlayerRowProps {
+  player: Player;
+  canEdit: boolean; // only the team's owner sees the Edit button
+}
 
 // One player in the roster list. Shows the name and number normally, and
 // switches to a small form when you click "Edit".
-export default function PlayerRow({ player }: { player: Player }) {
+export default function PlayerRow({ player, canEdit }: PlayerRowProps) {
+  const queryClient = useQueryClient();
   const [isEditing, setIsEditing] = useState(false);
   const [name, setName] = useState(player.name);
   const [jerseyNumber, setJerseyNumber] = useState(player.jerseyNumber?.toString() ?? '');
+  const [errorMessage, setErrorMessage] = useState('');
 
   function startEditing() {
     // Start the form with the player's current values.
     setName(player.name);
     setJerseyNumber(player.jerseyNumber?.toString() ?? '');
+    setErrorMessage('');
     setIsEditing(true);
   }
 
@@ -22,22 +32,28 @@ export default function PlayerRow({ player }: { player: Player }) {
     if (trimmed === '') return;
 
     const number = jerseyNumber.trim() === '' ? null : parseInt(jerseyNumber, 10);
-    await updatePlayer(player.id, trimmed, number);
-    setIsEditing(false);
+    try {
+      await updatePlayer(player.id, trimmed, number);
+      await queryClient.invalidateQueries({ queryKey: ['players', player.teamId] });
+      setIsEditing(false);
+    } catch (error) {
+      setErrorMessage(getErrorMessage(error));
+    }
   }
 
   if (isEditing) {
     return (
-      <li className="rounded-lg bg-white p-3 shadow-sm">
+      <li className="card border-brand p-3">
         <form onSubmit={handleSave} className="flex gap-2">
           <input
-            className="min-w-0 flex-[2] rounded-lg border border-gray-300 px-3 py-2"
+            className="input min-w-0 flex-[2]"
             value={name}
+            maxLength={100}
             onChange={(e) => setName(e.target.value)}
             autoFocus
           />
           <input
-            className="w-20 rounded-lg border border-gray-300 px-3 py-2"
+            className="input w-20"
             placeholder="#"
             type="number"
             min={0}
@@ -45,35 +61,32 @@ export default function PlayerRow({ player }: { player: Player }) {
             value={jerseyNumber}
             onChange={(e) => setJerseyNumber(e.target.value)}
           />
-          <button
-            type="submit"
-            className="rounded-lg bg-blue-600 px-3 py-2 font-semibold text-white hover:bg-blue-700"
-          >
+          <button type="submit" className="btn-primary px-3">
             Save
           </button>
-          <button
-            type="button"
-            onClick={() => setIsEditing(false)}
-            className="rounded-lg bg-gray-200 px-3 py-2 font-semibold hover:bg-gray-300"
-          >
+          <button type="button" onClick={() => setIsEditing(false)} className="btn-quiet px-3">
             Cancel
           </button>
         </form>
+        {errorMessage && <p className="mt-2 text-sm text-brand">{errorMessage}</p>}
       </li>
     );
   }
 
   return (
-    <li className="flex items-center justify-between rounded-lg bg-white p-4 shadow-sm">
-      <span className="text-lg font-medium">{player.name}</span>
-      <div className="flex items-center gap-4">
-        {player.jerseyNumber !== null && (
-          <span className="text-gray-500">#{player.jerseyNumber}</span>
-        )}
-        <button onClick={startEditing} className="text-sm text-blue-600 hover:underline">
+    <li className="card flex items-center justify-between p-4">
+      <div className="flex items-center gap-3">
+        {/* Jersey number in a small circle */}
+        <span className="flex h-9 w-9 items-center justify-center rounded-full bg-brand text-sm font-bold text-cream-light">
+          {player.jerseyNumber ?? '–'}
+        </span>
+        <span className="text-lg font-semibold">{player.name}</span>
+      </div>
+      {canEdit && (
+        <button onClick={startEditing} className="link text-sm">
           Edit
         </button>
-      </div>
+      )}
     </li>
   );
 }
