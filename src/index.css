@@ -1,0 +1,7 @@
+@import 'tailwindcss';
+
+/* Custom colors. Each "--color-NAME" becomes usable as text-NAME, bg-NAME, border-NAME, etc. */
+@theme {
+  --color-beige: #f5f5dc;
+  --color-brown: #6b4423;
+}
