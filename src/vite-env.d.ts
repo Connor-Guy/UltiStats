@@ -1,6 +1,6 @@
 /// <reference types="vite/client" />
 
-// Tells TypeScript which settings exist in .env.local
+// types for .env.local
 interface ImportMetaEnv {
   readonly VITE_SUPABASE_URL: string;
   readonly VITE_SUPABASE_PUBLISHABLE_KEY: string;

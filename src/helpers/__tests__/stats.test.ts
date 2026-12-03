@@ -2,7 +2,6 @@ import { describe, it, expect } from 'vitest';
 import { calculatePlayerStats, calculateScore, getDiscHolder } from '../stats';
 import type { GameEvent, GameEventType } from '../../types';
 
-// Small helper so each test can build events in one line.
 let nextId = 1;
 function makeEvent(
   type: GameEventType,

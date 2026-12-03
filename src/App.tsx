@@ -20,7 +20,6 @@ export default function App() {
             </span>
           </Link>
 
-          {/* Log in / log out */}
           {user ? (
             <div className="flex shrink-0 items-center gap-3 text-sm">
               <span className="hidden opacity-80 sm:inline">{user.email}</span>
@@ -43,7 +42,6 @@ export default function App() {
       </header>
 
       <main className="mx-auto max-w-2xl px-4 py-6">
-        {/* Each URL shows a different page. ":teamId" is filled in from the URL. */}
         <Routes>
           <Route path="/" element={<TeamListPage />} />
           <Route path="/login" element={<LoginPage />} />

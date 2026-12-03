@@ -16,10 +16,7 @@ import { getErrorMessage } from '../helpers/errors';
 import { EVENT_TYPE_LABELS } from '../constants';
 import type { GameEvent, GameEventType, Player } from '../types';
 
-// What the next tap on a player button means:
-// - 'pass':  they caught a pass (or picked up the disc if nobody has it)
-// - 'goal':  they caught the goal
-// - 'block': they got the block
+// what tapping a player means
 type TapMode = 'pass' | 'goal' | 'block';
 
 export default function GamePage() {
@@ -30,7 +27,7 @@ export default function GamePage() {
   const gameQuery = useQuery({ queryKey: ['game', gameId], queryFn: () => getGame(gameId) });
   const teamId = gameQuery.data?.teamId ?? '';
 
-  // These two need the team id, so they wait ("enabled") until the game has loaded.
+  // wait for the game to load first
   const teamQuery = useQuery({
     queryKey: ['team', teamId],
     queryFn: () => getTeam(teamId),
@@ -42,20 +39,20 @@ export default function GamePage() {
     enabled: teamId !== '',
   });
 
-  // Only the team's owner can log stats. Everyone else is a spectator.
+  // only the owner can log stats
   const canEdit = user !== null && user.id === teamQuery.data?.ownerId;
 
   const eventsQuery = useQuery({
     queryKey: ['events', gameId],
     queryFn: () => getEventsByGame(gameId),
-    // Spectators re-check for new events every 5 seconds to follow along live.
+    // spectators poll every 5s
     refetchInterval: canEdit ? false : 5000,
   });
 
   const [tapMode, setTapMode] = useState<TapMode>('pass');
-  // Who picked up the disc to start a possession, before any pass is logged.
+  // who picked up the disc before the first pass
   const [pickedUpBy, setPickedUpBy] = useState<string | null>(null);
-  // True while an event is being saved, so a fast double-tap can't log twice.
+  // stops double taps while saving
   const [isSaving, setIsSaving] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
 
@@ -75,13 +72,11 @@ export default function GamePage() {
   const players = playersQuery.data ?? [];
 
   const score = calculateScore(events);
-  // The disc holder is whoever caught the last pass. If no pass has been
-  // thrown yet this possession, it's whoever picked the disc up.
+  // last catcher, or whoever picked it up
   const discHolderId = getDiscHolder(events) ?? pickedUpBy;
   const discHolder = players.find((player) => player.id === discHolderId);
 
-  // Runs a database change, then reloads the events and resets the screen
-  // back to normal "pass" mode. Shows an error if the save fails.
+  // save, reload events, reset tap mode
   async function saveChange(change: () => Promise<void>) {
     setIsSaving(true);
     try {
@@ -119,9 +114,8 @@ export default function GamePage() {
       return;
     }
 
-    // Normal "pass" mode
     if (discHolderId === null) {
-      setPickedUpBy(player.id); // nobody had it, so this player picks it up
+      setPickedUpBy(player.id);
     } else if (player.id !== discHolderId) {
       await logEvent('pass', discHolderId, player.id);
     }
@@ -148,7 +142,6 @@ export default function GamePage() {
     }
   }
 
-  // A short instruction so the person tracking knows what to tap next.
   let instruction = 'Tap the player who picked up the disc.';
   if (tapMode === 'goal') {
     instruction = 'Tap the player who caught the goal.';
@@ -158,7 +151,6 @@ export default function GamePage() {
     instruction = `${discHolder.name} has the disc. Tap who they threw to.`;
   }
 
-  // Newest events first, only the last 8.
   const recentEvents = events.slice(-8).reverse();
 
   return (
@@ -167,7 +159,7 @@ export default function GamePage() {
         ← Back to roster
       </Link>
 
-      {/* --- Scoreboard --- */}
+      {/* scoreboard */}
       <div className="rounded-2xl bg-brand p-6 text-cream-light shadow-md">
         <div className="flex items-center justify-between text-center">
           <div className="flex-1">
@@ -194,7 +186,7 @@ export default function GamePage() {
 
       {errorMessage && <p className="text-sm font-medium text-brand">{errorMessage}</p>}
 
-      {/* Tracking controls: only for the team's owner, and only while the game is on */}
+      {/* owner only, while the game is live */}
       {canEdit && !game.isComplete && (
         <>
           {players.length === 0 ? (
@@ -207,7 +199,7 @@ export default function GamePage() {
             </p>
           ) : (
             <>
-              {/* --- Player buttons --- */}
+              {/* player buttons */}
               <section>
                 <p className="mb-3 text-lg font-semibold">{instruction}</p>
                 <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
@@ -230,9 +222,8 @@ export default function GamePage() {
                 </div>
               </section>
 
-              {/* --- Event buttons --- */}
+              {/* event buttons */}
               <section className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-                {/* Goal and Block light up (ring) while waiting for you to tap a player */}
                 <button
                   onClick={() => setTapMode(tapMode === 'goal' ? 'pass' : 'goal')}
                   disabled={discHolderId === null}
@@ -280,7 +271,7 @@ export default function GamePage() {
         </>
       )}
 
-      {/* --- Recent events --- */}
+      {/* recent events */}
       <section>
         <h2 className="section-title">Recent Events</h2>
         {recentEvents.length === 0 ? (
@@ -302,7 +293,7 @@ export default function GamePage() {
   );
 }
 
-// Turns an event into a readable sentence, e.g. "Alex → Sam".
+// e.g. "Alex → Sam"
 function describeEvent(event: GameEvent, players: Player[]): string {
   function nameOf(playerId: string | null) {
     return players.find((player) => player.id === playerId)?.name ?? 'Unknown';

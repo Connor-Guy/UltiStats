@@ -4,7 +4,7 @@ import { supabase } from '../lib/supabase';
 
 export default function LoginPage() {
   const navigate = useNavigate();
-  const [isSignUp, setIsSignUp] = useState(false); // false = log in, true = create account
+  const [isSignUp, setIsSignUp] = useState(false);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [message, setMessage] = useState('');
@@ -18,16 +18,14 @@ export default function LoginPage() {
     if (isSignUp) {
       const { data, error } = await supabase.auth.signUp({ email, password });
       if (error) {
-        // Don't say "this email is already registered": that would let
-        // anyone check which emails have accounts. Keep the message general,
-        // but still show password-strength problems so users can fix them.
+        // keep it vague so people can't check which emails have accounts
         setMessage(
           error.message.toLowerCase().includes('password')
             ? error.message
             : "Couldn't create the account. If you already have one, try logging in instead."
         );
       } else if (data.session === null) {
-        // Supabase sends a confirmation email before the account can log in.
+        // needs email confirmation first
         setMessage('Account created! Check your email for a confirmation link, then log in.');
         setIsSignUp(false);
       } else {
@@ -36,8 +34,7 @@ export default function LoginPage() {
     } else {
       const { error } = await supabase.auth.signInWithPassword({ email, password });
       if (error) {
-        // Same message whether the email or the password was wrong, so
-        // nobody can tell which emails have accounts.
+        // same message either way so no one can guess emails
         setMessage('Incorrect email or password.');
       } else {
         navigate('/');

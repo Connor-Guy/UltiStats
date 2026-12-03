@@ -1,16 +1,11 @@
-// Everything that can happen during a point.
-// - pass:          playerId threw, receiverId caught
-// - goal:          playerId threw (assist), receiverId caught (goal)
-// - turnover:      playerId threw it away or dropped it
-// - block:         playerId got a D
-// - opponent_goal: the other team scored (no player)
+// pass/goal: playerId threw, receiverId caught. turnover/block: just playerId
 export type GameEventType = 'pass' | 'goal' | 'turnover' | 'block' | 'opponent_goal';
 
 export interface Team {
   id: string;
-  ownerId: string; // the user who created the team (only they can edit it)
+  ownerId: string;
   name: string;
-  createdAt: string; // ISO format
+  createdAt: string;
 }
 
 export interface Player {
@@ -24,25 +19,25 @@ export interface Tournament {
   id: string;
   teamId: string;
   name: string;
-  startDate: string; // ISO format
+  startDate: string;
 }
 
 export interface Game {
   id: string;
   teamId: string;
-  tournamentId: string | null; // null = a standalone game
+  tournamentId: string | null; // null if not in a tournament
   opponentName: string;
-  date: string; // ISO format
+  date: string;
   isComplete: boolean;
 }
 
 export interface GameEvent {
-  id: number; // auto-numbered by the database (1, 2, 3...), so it also gives the order events happened in
+  id: number; // auto increments, so it doubles as event order
   gameId: string;
   type: GameEventType;
   playerId: string | null;
   receiverId: string | null;
-  timestamp: string; // ISO format
+  timestamp: string;
 }
 
 export interface PlayerStats {
@@ -51,7 +46,7 @@ export interface PlayerStats {
   assists: number;
   blocks: number;
   turnovers: number;
-  completions: number; // passes thrown that were caught (including goals)
+  completions: number; // includes goals
 }
 
 export interface Score {

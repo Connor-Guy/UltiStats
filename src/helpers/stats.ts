@@ -1,8 +1,6 @@
 import type { GameEvent, PlayerStats, Score } from '../types';
 
-// These functions only do math on a list of events. They don't touch the
-// database, so the same code works for one game, a whole tournament, or a
-// player's career: just pass in the right list of events.
+// works on any list of events (a game, a tournament, a whole season)
 
 export function calculatePlayerStats(events: GameEvent[], playerId: string): PlayerStats {
   const stats: PlayerStats = {
@@ -15,8 +13,7 @@ export function calculatePlayerStats(events: GameEvent[], playerId: string): Pla
   };
 
   for (const event of events) {
-    // playerId = the thrower (or the defender, for a block)
-    // receiverId = the player who caught it
+    // playerId = thrower (or defender for blocks), receiverId = catcher
     const isPlayer = event.playerId === playerId;
     const isReceiver = event.receiverId === playerId;
 
@@ -49,9 +46,7 @@ export function calculateScore(events: GameEvent[]): Score {
   return score;
 }
 
-// Who is holding the disc right now? It's whoever caught the most recent
-// pass. After a goal, turnover, block, or opponent goal, nobody on our
-// team has it yet, so this returns null.
+// whoever caught the last pass, null if nobody has it
 export function getDiscHolder(events: GameEvent[]): string | null {
   const lastEvent = events[events.length - 1];
   if (lastEvent && lastEvent.type === 'pass') {

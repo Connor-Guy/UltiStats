@@ -10,15 +10,13 @@ export default function TeamListPage() {
   const { user } = useAuth();
   const queryClient = useQueryClient();
 
-  // useQuery loads the teams and gives us loading/error info.
-  // queryKey is the name of this data in the cache.
   const teamsQuery = useQuery({ queryKey: ['teams'], queryFn: getTeams });
 
   const [teamName, setTeamName] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
 
   async function handleAddTeam(event: FormEvent) {
-    event.preventDefault(); // stop the browser from reloading the page
+    event.preventDefault();
     const trimmed = teamName.trim();
     if (trimmed === '') return;
 
@@ -26,7 +24,7 @@ export default function TeamListPage() {
       await createTeam(trimmed);
       setTeamName('');
       setErrorMessage('');
-      // Tell TanStack Query the team list changed, so it loads it again.
+      // refetch the list
       await queryClient.invalidateQueries({ queryKey: ['teams'] });
     } catch (error) {
       setErrorMessage(getErrorMessage(error));

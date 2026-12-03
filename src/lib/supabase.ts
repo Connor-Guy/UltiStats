@@ -1,8 +1,6 @@
 import { createClient } from '@supabase/supabase-js';
 
-// These come from the .env.local file (see .env.example).
-// The publishable key is safe to have in browser code: the database's
-// security rules (supabase/schema.sql) decide what each user can do.
+// publishable key is fine to be public, RLS protects the data
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
 const supabasePublishableKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
 
@@ -12,9 +10,7 @@ if (!supabaseUrl || !supabasePublishableKey) {
   );
 }
 
-// Safety check: a SECRET key bypasses all security rules, and anything in
-// this file ends up in the website where anyone can read it. Refuse to run
-// if someone pastes the secret key by mistake.
+// never ship the secret key
 if (supabasePublishableKey.startsWith('sb_secret_')) {
   throw new Error(
     'A Supabase SECRET key was found in .env.local. Never use the secret key in the website. ' +

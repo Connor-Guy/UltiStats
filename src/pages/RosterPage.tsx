@@ -7,7 +7,6 @@ import { getErrorMessage } from '../helpers/errors';
 import PlayerRow from '../components/PlayerRow';
 
 export default function RosterPage() {
-  // The team id comes from the URL: /teams/<teamId>
   const { teamId = '' } = useParams();
   const navigate = useNavigate();
   const { user } = useAuth();
@@ -70,7 +69,6 @@ export default function RosterPage() {
 
   const players = playersQuery.data ?? [];
   const games = gamesQuery.data ?? [];
-  // Only the person who created the team can change it.
   const canEdit = user?.id === team.ownerId;
 
   return (
@@ -84,7 +82,7 @@ export default function RosterPage() {
 
       {errorMessage && <p className="text-sm font-medium text-brand">{errorMessage}</p>}
 
-      {/* --- Start a game (owner only) --- */}
+      {/* new game (owner only) */}
       {canEdit && (
         <section>
           <h2 className="section-title">New Game</h2>
@@ -103,7 +101,7 @@ export default function RosterPage() {
         </section>
       )}
 
-      {/* --- Roster --- */}
+      {/* roster */}
       <section>
         <h2 className="section-title">Roster</h2>
         {canEdit && (
@@ -143,7 +141,7 @@ export default function RosterPage() {
         )}
       </section>
 
-      {/* --- Past games --- */}
+      {/* past games */}
       {games.length > 0 && (
         <section>
           <h2 className="section-title">Games</h2>

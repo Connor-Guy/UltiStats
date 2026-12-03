@@ -6,11 +6,9 @@ import { getErrorMessage } from '../helpers/errors';
 
 interface PlayerRowProps {
   player: Player;
-  canEdit: boolean; // only the team's owner sees the Edit button
+  canEdit: boolean;
 }
 
-// One player in the roster list. Shows the name and number normally, and
-// switches to a small form when you click "Edit".
 export default function PlayerRow({ player, canEdit }: PlayerRowProps) {
   const queryClient = useQueryClient();
   const [isEditing, setIsEditing] = useState(false);
@@ -19,7 +17,6 @@ export default function PlayerRow({ player, canEdit }: PlayerRowProps) {
   const [errorMessage, setErrorMessage] = useState('');
 
   function startEditing() {
-    // Start the form with the player's current values.
     setName(player.name);
     setJerseyNumber(player.jerseyNumber?.toString() ?? '');
     setErrorMessage('');
@@ -76,7 +73,6 @@ export default function PlayerRow({ player, canEdit }: PlayerRowProps) {
   return (
     <li className="card flex items-center justify-between p-4">
       <div className="flex items-center gap-3">
-        {/* Jersey number in a small circle */}
         <span className="flex h-9 w-9 items-center justify-center rounded-full bg-brand text-sm font-bold text-cream-light">
           {player.jerseyNumber ?? '–'}
         </span>

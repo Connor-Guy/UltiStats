@@ -1,12 +1,7 @@
 import { supabase } from '../lib/supabase';
 import type { Team, Player, Tournament, Game, GameEvent, GameEventType } from '../types';
 
-// Every function that reads or writes the database lives in this file.
-// Pages never talk to Supabase directly; they call these functions.
-//
-// The database uses snake_case column names (team_id) but our TypeScript
-// types use camelCase (teamId). In a select, "teamId:team_id" means
-// "return the team_id column, but call it teamId".
+// db columns are snake_case, so selects rename them to camelCase (teamId:team_id)
 const TEAM_COLUMNS = 'id, ownerId:owner_id, name, createdAt:created_at';
 const PLAYER_COLUMNS = 'id, teamId:team_id, name, jerseyNumber:jersey_number';
 const TOURNAMENT_COLUMNS = 'id, teamId:team_id, name, startDate:start_date';
@@ -15,9 +10,9 @@ const GAME_COLUMNS =
 const EVENT_COLUMNS =
   'id, gameId:game_id, type, playerId:player_id, receiverId:receiver_id, timestamp:created_at';
 
-// --- Teams ---
+// teams
 export async function createTeam(name: string): Promise<string> {
-  // owner_id is filled in by the database with the logged-in user.
+  // owner_id defaults to the logged in user
   const { data, error } = await supabase.from('teams').insert({ name }).select('id').single();
   if (error) throw error;
   return data.id;
@@ -29,7 +24,6 @@ export async function getTeams(): Promise<Team[]> {
   return data as Team[];
 }
 
-// Returns null if no team has this id.
 export async function getTeam(teamId: string): Promise<Team | null> {
   const { data, error } = await supabase
     .from('teams')
@@ -40,7 +34,7 @@ export async function getTeam(teamId: string): Promise<Team | null> {
   return data as Team | null;
 }
 
-// --- Players ---
+// players
 export async function createPlayer(teamId: string, name: string, jerseyNumber: number | null) {
   const { error } = await supabase
     .from('players')
@@ -66,7 +60,7 @@ export async function getPlayersByTeam(teamId: string): Promise<Player[]> {
   return data as Player[];
 }
 
-// --- Tournaments ---
+// tournaments
 export async function createTournament(teamId: string, name: string, startDate: string) {
   const { error } = await supabase
     .from('tournaments')
@@ -84,7 +78,7 @@ export async function getTournamentsByTeam(teamId: string): Promise<Tournament[]
   return data as Tournament[];
 }
 
-// --- Games ---
+// games
 export async function createGame(
   teamId: string,
   opponentName: string,
@@ -99,7 +93,6 @@ export async function createGame(
   return data.id;
 }
 
-// Returns null if no game has this id.
 export async function getGame(gameId: string): Promise<Game | null> {
   const { data, error } = await supabase
     .from('games')
@@ -125,7 +118,7 @@ export async function completeGame(gameId: string) {
   if (error) throw error;
 }
 
-// --- Game Events ---
+// game events
 export async function logGameEvent(
   gameId: string,
   type: GameEventType,
@@ -138,7 +131,7 @@ export async function logGameEvent(
   if (error) throw error;
 }
 
-// Events come back in the order they happened (sorted by their id).
+// sorted by id = the order they happened
 export async function getEventsByGame(gameId: string): Promise<GameEvent[]> {
   const { data, error } = await supabase
     .from('game_events')
@@ -150,7 +143,6 @@ export async function getEventsByGame(gameId: string): Promise<GameEvent[]> {
 }
 
 export async function undoLastGameEvent(gameId: string) {
-  // Find the newest event for this game...
   const { data: lastEvent, error } = await supabase
     .from('game_events')
     .select('id')
@@ -160,7 +152,6 @@ export async function undoLastGameEvent(gameId: string) {
     .maybeSingle();
   if (error) throw error;
 
-  // ...and delete it.
   if (lastEvent) {
     const { error: deleteError } = await supabase
       .from('game_events')

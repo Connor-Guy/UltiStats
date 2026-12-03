@@ -6,8 +6,6 @@ import AuthProvider from './auth/AuthProvider';
 import App from './App';
 import './index.css';
 
-// TanStack Query loads data from the database and caches it, so pages
-// don't have to manage loading states and refreshing by hand.
 const queryClient = new QueryClient();
 
 createRoot(document.getElementById('root')!).render(
