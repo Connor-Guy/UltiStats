@@ -2,7 +2,10 @@
 
 A web app for tracking ultimate frisbee stats from the sideline. Log every pass, goal, turnover and block live during a game, and every player's stats get calculated from the play-by-play.
 
-<!-- add screenshots here, e.g. ![Live game](docs/game.png) -->
+<p>
+  <img src="docs/game.png" alt="Live game tracking" width="49%" />
+  <img src="docs/roster.png" alt="Team roster" width="49%" />
+</p>
 
 ## Features
 
@@ -48,7 +51,7 @@ Stats, the score and who's holding the disc are all calculated from this list wi
 
 ### 1. Install
 ```bash
-git clone https://github.com/YOUR-USERNAME/UltiStats.git
+git clone https://github.com/Connor-Guy/UltiStats.git
 cd UltiStats
 npm install
 ```
